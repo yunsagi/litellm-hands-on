@@ -7,3 +7,5 @@
 __pycache__/
 *.pyc
 .DS_Store
+ch06-security-operations/certs/
+**/.env.bak*
