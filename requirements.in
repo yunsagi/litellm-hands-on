@@ -1,2 +1,4 @@
 litellm[mcp]==1.106.1
 pytest
+fastapi
+uvicorn

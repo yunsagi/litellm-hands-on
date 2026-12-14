@@ -1,0 +1,32 @@
+# 06-2 기본 설정: 재시도 2회 + 그룹 간 Fallback
+model_list:
+  - model_name: primary
+    litellm_params:
+      model: openai/e500            # 항상 500
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+  - model_name: backup
+    litellm_params:
+      model: openai/ok              # 정상
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+  - model_name: slow
+    litellm_params:
+      model: openai/hang            # 응답 없음
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+      timeout: 3
+  - model_name: limited             # 책 표의 "속도 제한" 줄을 재현하려고 추가
+    litellm_params:
+      model: openai/e429            # 항상 429
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+
+router_settings:
+  num_retries: 2
+  fallbacks:
+    - primary: [backup]
+    - slow: [backup]
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

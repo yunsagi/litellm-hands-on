@@ -1,0 +1,18 @@
+# 06-1 전략 2: latency-based-routing (가중치 없음)
+model_list:
+  - model_name: pool
+    litellm_params:
+      model: openai/ok-d50
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+  - model_name: pool
+    litellm_params:
+      model: openai/ok-d500
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+
+router_settings:
+  routing_strategy: latency-based-routing
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

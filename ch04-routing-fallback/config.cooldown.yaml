@@ -1,0 +1,31 @@
+# 06-3 429·500 재현과 쿨다운
+model_list:
+  - model_name: always-429
+    litellm_params:
+      model: openai/e429
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+  - model_name: always-500
+    litellm_params:
+      model: openai/e500
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+  # 같은 그룹에 고장 배포와 정상 배포를 섞는다
+  - model_name: mixed
+    litellm_params:
+      model: openai/e500-mixed      # 항상 500
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+  - model_name: mixed
+    litellm_params:
+      model: openai/ok-mixed        # 정상
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+
+router_settings:
+  num_retries: 2
+  allowed_fails: 1        # 1분 안에 이 횟수를 넘겨 실패하면
+  cooldown_time: 30       # 그 배포를 30초 동안 제외
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
