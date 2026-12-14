@@ -1,0 +1,17 @@
+# 06-1 전략 1: simple-shuffle (기본값) + 가중치 3:1
+model_list:
+  - model_name: pool
+    litellm_params:
+      model: openai/ok-d50          # 50ms 뒤 응답
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+      weight: 3
+  - model_name: pool
+    litellm_params:
+      model: openai/ok-d500         # 500ms 뒤 응답
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+      weight: 1
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
