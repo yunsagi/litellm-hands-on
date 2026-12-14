@@ -1,0 +1,29 @@
+# 06-4 내장 난이도 라우터 (베타) — Anthropic 세 등급으로 연결
+model_list:
+  - model_name: fast                 # Haiku (책: SIMPLE=local)
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: smart                # Sonnet
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: deep                 # Opus (책: REASONING=smart)
+    litellm_params:
+      model: anthropic/claude-opus-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  # model_info는 일부러 안 씀: 책의 함정은 가격표에 없는 로컬 모델 문제
+
+  - model_name: auto
+    litellm_params:
+      model: auto_router/complexity_router
+      complexity_router_config:
+        tiers:
+          SIMPLE: fast
+          MEDIUM: fast
+          COMPLEX: smart
+          REASONING: deep
+      complexity_router_default_model: fast
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
