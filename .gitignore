@@ -1,0 +1,9 @@
+# 비밀값: API 키, 마스터 키, salt 키
+.env
+**/.env
+
+# 로컬 환경
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
