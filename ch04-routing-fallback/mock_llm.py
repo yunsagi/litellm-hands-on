@@ -63,7 +63,7 @@ async def chat(request: Request):
             "finish_reason": "stop",
             "message": {"role": "assistant", "content": f"mock answer from {model}"},
         }],
-        "usage": {"prompt_tokens": 5, "completion_tokens": 5, "total_tokens": 10},
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
     }
 
 
