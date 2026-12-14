@@ -1,0 +1,530 @@
+[
+ {
+  "expected": "SIMPLE",
+  "lang": "ko",
+  "question": "안녕하세요!",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 3.6e-05,
+   "out_tokens": 69,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.00079,
+   "out_tokens": 76
+  }
+ },
+ {
+  "expected": "SIMPLE",
+  "lang": "en",
+  "question": "Hi there!",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.15000000000000002",
+   "model_id": "fa787e22",
+   "cost": 7.8e-06,
+   "out_tokens": 13,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.00016600000000000002,
+   "out_tokens": 14
+  }
+ },
+ {
+  "expected": "SIMPLE",
+  "lang": "ko",
+  "question": "1+1은?",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 8.799999999999999e-06,
+   "out_tokens": 15,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.00016600000000000002,
+   "out_tokens": 14
+  }
+ },
+ {
+  "expected": "SIMPLE",
+  "lang": "en",
+  "question": "What is 1+1?",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.15000000000000002",
+   "model_id": "fa787e22",
+   "cost": 7e-06,
+   "out_tokens": 11,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.00014,
+   "out_tokens": 11
+  }
+ },
+ {
+  "expected": "SIMPLE",
+  "lang": "ko",
+  "question": "프랑스의 수도는?",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 1.4299999999999999e-05,
+   "out_tokens": 25,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0008960000000000001,
+   "out_tokens": 86
+  }
+ },
+ {
+  "expected": "SIMPLE",
+  "lang": "en",
+  "question": "What is the capital of France?",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.15000000000000002",
+   "model_id": "fa787e22",
+   "cost": 8.599999999999999e-06,
+   "out_tokens": 14,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.000172,
+   "out_tokens": 14
+  }
+ },
+ {
+  "expected": "MEDIUM",
+  "lang": "ko",
+  "question": "캐시(cache)가 무엇인지 설명해 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.0007591,
+   "out_tokens": 1512,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0040620000000000005,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "MEDIUM",
+  "lang": "en",
+  "question": "Explain what a cache is.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.0003227,
+   "out_tokens": 642,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.004034,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "MEDIUM",
+  "lang": "ko",
+  "question": "회의 일정이 바뀌었다고 알리는 짧은 이메일을 써 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.00019169999999999997,
+   "out_tokens": 375,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.003454,
+   "out_tokens": 337
+  }
+ },
+ {
+  "expected": "MEDIUM",
+  "lang": "en",
+  "question": "Write a short email announcing that a meeting has been rescheduled.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.05",
+   "model_id": "fa787e22",
+   "cost": 8.54e-05,
+   "out_tokens": 165,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0020180000000000003,
+   "out_tokens": 196
+  }
+ },
+ {
+  "expected": "MEDIUM",
+  "lang": "ko",
+  "question": "파이썬으로 리스트를 정렬하는 예시 코드를 보여 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.0005365,
+   "out_tokens": 1065,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.00408,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "MEDIUM",
+  "lang": "en",
+  "question": "Show example Python code that sorts a list.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "0.04999999999999999",
+   "model_id": "fa787e22",
+   "cost": 0.00032209999999999997,
+   "out_tokens": 640,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0040420000000000005,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "COMPLEX",
+  "lang": "ko",
+  "question": "다음 코드의 버그를 고쳐 주세요.\ndef avg(xs):\n    return sum(xs) / len(xs)\n빈 리스트가 들어오면 문제가 생깁니다.",
+  "auto": {
+   "status": 200,
+   "tier": "MEDIUM",
+   "score": "0.315",
+   "model_id": "fa787e22",
+   "cost": 0.0002025,
+   "out_tokens": 390,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.00415,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "COMPLEX",
+  "lang": "en",
+  "question": "Fix the bug in this code.\ndef avg(xs):\n    return sum(xs) / len(xs)\nIt fails on an empty list.",
+  "auto": {
+   "status": 200,
+   "tier": "MEDIUM",
+   "score": "0.315",
+   "model_id": "fa787e22",
+   "cost": 0.00015309999999999998,
+   "out_tokens": 296,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.004102,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "COMPLEX",
+  "lang": "ko",
+  "question": "10명 규모 스타트업에 마이크로서비스와 모놀리식 아키텍처 중 무엇이 맞는지 장단점을 비교해 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.0013191000000000001,
+   "out_tokens": 2625,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.004132,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "COMPLEX",
+  "lang": "en",
+  "question": "Compare microservices and monolithic architecture for a 10-person startup, with trade-offs.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "0.0",
+   "model_id": "fa787e22",
+   "cost": 0.0007913,
+   "out_tokens": 1575,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.004076,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "COMPLEX",
+  "lang": "ko",
+  "question": "장애가 나도 멈추지 않는 고가용성 PostgreSQL 클러스터를 설계해 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.003978499999999999,
+   "out_tokens": 7947,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0041,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "COMPLEX",
+  "lang": "en",
+  "question": "Design a highly available PostgreSQL cluster that survives node failures.",
+  "auto": {
+   "status": 200,
+   "tier": "MEDIUM",
+   "score": "0.15",
+   "model_id": "fa787e22",
+   "cost": 0.004488099999999999,
+   "out_tokens": 8970,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0040620000000000005,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "REASONING",
+  "lang": "ko",
+  "question": "단계별로 생각해서 루트 2가 무리수임을 증명해 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.0004827999999999999,
+   "out_tokens": 958,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.004076,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "REASONING",
+  "lang": "en",
+  "question": "Think step by step and prove that the square root of 2 is irrational.",
+  "auto": {
+   "status": 200,
+   "tier": "MEDIUM",
+   "score": "0.175",
+   "model_id": "fa787e22",
+   "cost": 0.0005064,
+   "out_tokens": 1007,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.004058,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "REASONING",
+  "lang": "ko",
+  "question": "A는 'B는 거짓말쟁이다', B는 'C는 거짓말쟁이다', C는 'A와 B 모두 거짓말쟁이다'라고 말했습니다. 진실만 말하는 사람과 거짓만 말하는 사람이 섞여 있을 때 누가 거짓말쟁이인지 추론해 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "0.0",
+   "model_id": "fa787e22",
+   "cost": 0.000598,
+   "out_tokens": 1170,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.00426,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "REASONING",
+  "lang": "en",
+  "question": "A says 'B is a liar', B says 'C is a liar', C says 'A and B are both liars'. Each person always lies or always tells the truth. Reason out who is lying.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.05",
+   "model_id": "fa787e22",
+   "cost": 0.0002624,
+   "out_tokens": 512,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0033380000000000003,
+   "out_tokens": 321
+  }
+ },
+ {
+  "expected": "REASONING",
+  "lang": "ko",
+  "question": "100만 원을 연 5% 복리로 10년 두면 얼마가 되는지 단계별로 계산해 주세요.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "-0.1",
+   "model_id": "fa787e22",
+   "cost": 0.0004906,
+   "out_tokens": 971,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.004102,
+   "out_tokens": 400
+  }
+ },
+ {
+  "expected": "REASONING",
+  "lang": "en",
+  "question": "Calculate step by step how much 1,000,000 won grows to at 5% annual compound interest over 10 years.",
+  "auto": {
+   "status": 200,
+   "tier": "SIMPLE",
+   "score": "0.12499999999999999",
+   "model_id": "fa787e22",
+   "cost": 0.0006564,
+   "out_tokens": 1304,
+   "model": "fast"
+  },
+  "smart": {
+   "status": 200,
+   "tier": null,
+   "score": null,
+   "model_id": "089a57ac",
+   "cost": 0.0040880000000000005,
+   "out_tokens": 400
+  }
+ }
+]
