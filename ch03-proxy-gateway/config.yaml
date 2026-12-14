@@ -1,0 +1,33 @@
+# 04-1. AI Gateway 설정 (Anthropic만 사용)
+# 클라이언트는 별칭(fast/smart/deep)만 알고, 실제 모델은 여기서 정한다.
+
+model_list:
+  - model_name: fast            # 가볍고 빠른 작업
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: smart           # 일반 작업의 기본값
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: deep            # 어려운 판단 (책의 gemini 자리)
+    litellm_params:
+      model: anthropic/claude-opus-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: summary         # 실험용: 실행 중 추가
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  # 등록하지 않은 Anthropic 모델도 이름 그대로 통과시키는 와일드카드
+  - model_name: anthropic/*
+    litellm_params:
+      model: anthropic/*
+      api_key: os.environ/ANTHROPIC_API_KEY
+
+litellm_settings:
+  drop_params: true       # 지원하지 않는 파라미터는 빼고 보낸다
+  num_retries: 2          # 실패하면 2번 더 시도
+  request_timeout: 60     # 초
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
