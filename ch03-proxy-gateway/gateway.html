@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LiteLLM Gateway 해부도</title>
+<meta name="claude:search" content="LiteLLM Proxy(AI Gateway)가 요청 하나를 인증, 모델 그룹 찾기, 배포 선택, 형식 변환, 재시도, 응답 정리 단계로 처리하는 과정을 보여 주는 인터랙티브 설명 페이지. 시나리오를 고르면 어느 단계에서 통과하거나 멈추는지와 관련 config.yaml 줄이 강조된다. 설정 옵션 표와 설정 재시작 흐름도 함께 정리했다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#e8eef1);--mute:light-dark(#5b6670,#93a3ad);
+--red:light-dark(#e3120b,#ff5b4f);--slate:light-dark(#2e6f8e,#7db8d4);--panel:light-dark(#e3ecf0,#18272f);
+--rule:light-dark(#c8d4da,#2b3d47);--code:light-dark(#f4f8fa,#0c1418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Source Serif 4","Noto Serif KR",Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(26px,3vw,36px);margin-bottom:10px}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:70ch}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 10px;margin-bottom:14px}
+.lede{color:var(--mute);font-size:17px;margin-top:12px}
+.alt{background:var(--panel)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:14px}
+code{overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+
+/* scenario picker */
+.picker{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+.picker button{font:600 15px/1.2 Inter,"Noto Sans KR",sans-serif;min-height:44px;padding:10px 14px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:3px;text-align:left}
+.picker button small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.picker button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.picker button[aria-pressed=true] small{color:var(--bg);opacity:.8}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+
+/* the machine */
+.machine{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,170px);gap:14px;align-items:stretch}
+.end{border:1.5px solid var(--rule);padding:14px;display:flex;flex-direction:column;justify-content:center;gap:6px;border-radius:3px}
+.end b{font-size:15px}
+.end .mono{font-size:13px;color:var(--mute);overflow-wrap:anywhere;white-space:pre-line}
+.proxy{border:2px solid var(--ink);padding:14px;border-radius:3px;position:relative}
+.proxy>.lbl{font-weight:700;font-size:14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.track{height:6px;background:var(--rule);margin-bottom:12px;border-radius:3px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--slate);transition:width .5s ease}
+.track i.bad{background:var(--red)}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.st{border:1.5px solid var(--rule);padding:10px;border-radius:3px;cursor:pointer;background:var(--bg);text-align:left;font:inherit;color:inherit;transition:opacity .25s,border-color .25s}
+.st h3{font-size:15px}
+.st .s{font-size:13px;font-weight:600;margin-bottom:4px}
+.st p{font-size:13px;line-height:1.4;margin:0;color:var(--mute)}
+.st.pass{border-color:var(--slate)}.st.pass .s{color:var(--slate)}
+.st.stop{border-color:var(--red);border-width:2px}.st.stop .s{color:var(--red)}
+.st.skip{opacity:.38}
+.st.unk{border-style:dashed}.st.unk .s{color:var(--mute)}
+.st.sel{box-shadow:0 0 0 3px var(--ink) inset}
+.out{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;margin-top:16px;border-top:1px solid var(--rule);padding-top:16px}
+.code{font-family:"Source Serif 4",Georgia,serif;font-size:56px;line-height:1;font-weight:600}
+.code.ok{color:var(--slate)}.code.bad{color:var(--red)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0 8px}
+.meta span b{font-weight:600}
+.body{background:var(--code);border:1px solid var(--rule);padding:10px 12px;border-radius:3px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+
+@media(max-width:900px){
+ .machine{grid-template-columns:minmax(0,1fr)}
+ .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .end{flex-direction:row;flex-wrap:wrap;align-items:baseline}
+}
+@media(max-width:520px){.out{grid-template-columns:minmax(0,1fr)}.code{font-size:44px}}
+
+/* config */
+.cfg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.yaml{background:var(--code);border:1px solid var(--rule);border-radius:3px;padding:10px 0;counter-reset:ln}
+.yaml div{display:grid;grid-template-columns:5px minmax(0,1fr);white-space:pre;font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13px;line-height:1.65;transition:background .2s}
+.yaml div::before{content:"";background:transparent}
+.yaml div[data-z=m]::before{background:var(--slate)}
+.yaml div[data-z=l]::before{background:var(--red)}
+.yaml div[data-z=g]::before{background:var(--ink)}
+.yaml div>span{padding:0 12px}
+.yaml div.hi{background:light-dark(#fff3c4,#3a3413)}
+.yaml .c{color:var(--mute)}
+.zones{display:grid;gap:14px}
+.zone{border-left:5px solid var(--slate);padding:4px 0 4px 14px}
+.zone.l{border-color:var(--red)}.zone.g{border-color:var(--ink)}
+.zone p{margin:0;font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin-top:10px}
+
+/* options table */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td:first-child{white-space:nowrap}
+.grp td{font-weight:700;padding-top:22px;border-bottom:2px solid var(--ink);font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:2px;background:var(--slate);color:var(--bg);margin-left:6px;vertical-align:1px}
+.tag.no{background:var(--rule);color:var(--ink)}
+
+/* lifecycle */
+.life{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:18px 0 8px}
+.life div{border-top:5px solid var(--slate);padding-top:8px;font-size:14px}
+.life div.bad{border-color:var(--red)}
+.life b{display:block;font-size:15px;margin-bottom:2px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:26px}
+.figs div{border-top:1px solid var(--rule);padding-top:10px}
+.figs b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:40px;line-height:1.05;font-weight:600}
+.figs span{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.cfg{grid-template-columns:minmax(0,1fr)}.life{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+footer{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-width:600px){table{font-size:13px}td:first-child{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+ <div class="in">
+  <span class="tab">04-1 · AI Gateway</span>
+  <h1>요청 하나가 Gateway를 지나는 길</h1>
+  <p class="lede">애플리케이션은 Proxy 하나에 별칭만 보내고, Proxy가 인증부터 비용 계산까지 처리한 뒤 Anthropic을 부릅니다. 아래 시나리오를 고르면 요청이 어느 단계에서 통과하고 어디서 멈추는지 보입니다. 단계를 누르면 그 단계를 정하는 설정 줄이 아래 config.yaml에서 강조됩니다.</p>
+
+  <div class="picker" id="picker" role="group" aria-label="요청 시나리오"></div>
+
+  <div class="machine">
+   <div class="end"><b>클라이언트</b><span class="mono" id="req"></span></div>
+   <div class="proxy">
+    <div class="lbl"><span>LiteLLM Proxy · localhost:4000</span><span class="mono" style="font-weight:400" id="where"></span></div>
+    <div class="track"><i id="bar"></i></div>
+    <div class="flow" id="flow"></div>
+   </div>
+   <div class="end"><b>Anthropic API</b><span class="mono" id="prov"></span></div>
+  </div>
+
+  <div class="out">
+   <div><div class="code" id="code"></div><div class="note" id="codeNote"></div></div>
+   <div>
+    <div class="meta" id="meta"></div>
+    <div class="body mono" id="body"></div>
+    <div class="note" id="src"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="config">
+ <div class="in">
+  <h2>config.yaml은 세 구역으로 Gateway를 정한다</h2>
+  <p>왼쪽은 실습에서 실제로 띄운 설정 파일입니다. 위에서 단계를 누르면 그 단계에 관여하는 줄이 노랗게 표시됩니다.</p>
+  <div class="cfg">
+   <div class="scroll"><div class="yaml" id="yaml"></div></div>
+   <div class="zones">
+    <div class="zone"><h3>model_list: 무엇을 보여 주고 어디로 보낼지</h3><p><code>model_name</code>은 클라이언트가 부르는 별칭, <code>litellm_params.model</code>은 실제 제공자/모델입니다. 키는 <code>os.environ/</code>으로 환경변수에서 읽어 파일에 남기지 않습니다. 별칭은 응답에도 그대로 돌아와서, 뒤의 모델을 바꿔도 애플리케이션 코드는 그대로입니다.</p></div>
+    <div class="zone l"><h3>litellm_settings: 모든 요청에 적용할 SDK 기본값</h3><p>3장 유틸리티가 호출마다 넘기던 <code>drop_params</code>, <code>num_retries</code>, 타임아웃을 한 번만 적습니다. Proxy 안에서 실제 호출을 하는 것도 같은 LiteLLM SDK라서 2·3장에서 본 제공자별 차이가 그대로 적용됩니다.</p></div>
+    <div class="zone g"><h3>general_settings: Proxy 서버 자체</h3><p>마스터 키가 여기 들어갑니다. 1.106부터는 마스터 키가 없거나 <code>sk-1234</code> 같은 공개 기본값이면 Proxy가 시작하지 않습니다. 가상 키(7장)와 DB 연결도 이 구역에 들어갑니다.</p></div>
+    <p class="hint">6장의 라우팅 설정 <code>router_settings</code>도 같은 파일에 네 번째 구역으로 들어갑니다. 이번 실습에는 아직 없습니다.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="options">
+ <div class="in">
+  <h2>옵션 한눈에 보기</h2>
+  <p>설정 파일 옵션과 컨테이너 실행 옵션입니다. 오른쪽 칸은 이번 실습에서 직접 확인한 결과입니다.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>옵션</th><th>우리 값</th><th>하는 일</th><th>실습에서 본 것</th></tr></thead>
+   <tbody id="opts"></tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="life">
+ <div class="in">
+  <h2>설정은 시작할 때 한 번만 읽는다</h2>
+  <p>실행 중에 config.yaml에 <code>summary</code> 별칭을 추가해 본 순서입니다. 파일은 컨테이너 안에서도 바로 바뀌었지만, Proxy는 재시작할 때까지 알아채지 못했습니다.</p>
+  <div class="life" id="lifeSteps"></div>
+  <p class="note">운영에서 무중단으로 모델을 바꾸는 방법(모델을 DB에 저장, Proxy 여러 대 순차 재시작)은 책의 범위 밖입니다. 이 책은 9장까지 Proxy 한 대를 재시작으로 운영합니다.</p>
+  <div class="figs">
+   <div><b>8초</b><span>처음 실행부터 readiness가 healthy가 될 때까지 (책 17초)</span></div>
+   <div><b>8초</b><span>docker restart 동안 요청이 실패하는 시간</span></div>
+   <div><b>527MiB</b><span>재시작 직후, 요청 없을 때 메모리 (책 695MiB) · CPU 0.20%</span></div>
+   <div><b>+24개</b><span>와일드카드가 /v1/models에 펼쳐 보인 Anthropic 모델 이름</span></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="in">LiteLLM 1.106.1 · Docker 이미지 docker.litellm.ai/berriai/litellm:v1.106.1 · macOS (Apple Silicon) · 2026-12-14 실습 측정값. 응답 문장과 비용은 실제 호출 결과이며, “2장 설정”으로 표시한 시나리오는 와일드카드가 없던 02-4 실습에서 관찰한 결과입니다.</div></footer>
+
+<script>
+{
+const STAGES = [
+ {id:'auth', name:'인증', what:'Authorization 헤더가 마스터 키(또는 7장의 가상 키)인지 확인'},
+ {id:'group', name:'모델 그룹 찾기', what:'요청의 model 값을 model_list의 model_name에서 찾음'},
+ {id:'deploy', name:'배포 선택', what:'같은 별칭에 배포가 여럿이면 하나를 고름 (6장)'},
+ {id:'call', name:'형식 변환·호출', what:'OpenAI 형식을 Anthropic /v1/messages 형식으로 바꿔 호출'},
+ {id:'retry', name:'재시도', what:'실패하면 num_retries만큼 다시 시도'},
+ {id:'resp', name:'응답 정리', what:'OpenAI 형식으로 되돌리고 비용을 계산해 헤더에 기록'}
+];
+
+const OK = (t)=>['pass',t];
+const SCEN = [
+ {id:'fast', label:'fast', sub:'별칭 → Haiku', model:'fast', target:'claude-haiku-5-5',
+  st:{auth:OK('마스터 키 일치'),group:OK('fast 찾음'),deploy:OK('배포 1개 · fa787e22'),call:OK('anthropic/claude-haiku-5-5'),retry:['skip','필요 없음'],resp:OK('비용 헤더 기록')},
+  code:200, meta:{'응답 model':'fast','비용':'$0.000051','소요':'1,696ms'},
+  body:'"**Hi** 또는 **Hello**입니다. 헤어질 때의 \\"안녕\\"은 **Bye**입니다."'},
+ {id:'smart', label:'smart', sub:'별칭 → Sonnet', model:'smart', target:'claude-sonnet-5-5',
+  st:{auth:OK('마스터 키 일치'),group:OK('smart 찾음'),deploy:OK('배포 1개 · 089a57ac'),call:OK('anthropic/claude-sonnet-5-5'),retry:['skip','필요 없음'],resp:OK('비용 헤더 기록')},
+  code:200, meta:{'응답 model':'smart','비용':'$0.000466','소요':'1,114ms'},
+  body:'"**Hello**\\n\\n(작별 인사로 쓰는 \\"안녕\\"이라면 **Goodbye**입니다.)"'},
+ {id:'deep', label:'deep', sub:'별칭 → Opus', model:'deep', target:'claude-opus-5-5',
+  st:{auth:OK('마스터 키 일치'),group:OK('deep 찾음'),deploy:OK('배포 1개 · 6a3f2190'),call:OK('anthropic/claude-opus-5-5'),retry:['skip','필요 없음'],resp:OK('비용 헤더 기록')},
+  code:200, meta:{'응답 model':'deep','비용':'$0.001872','소요':'1,614ms'},
+  body:'"**Hello**\\n\\n(헤어질 때의 \\"안녕\\"이라면 **Bye**)"'},
+ {id:'wild', label:'anthropic/claude-haiku-5-5', sub:'와일드카드 통과', model:'anthropic/claude-haiku-5-5', target:'claude-haiku-5-5',
+  st:{auth:OK('마스터 키 일치'),group:OK('anthropic/* 에 걸림'),deploy:OK('이름 그대로 사용'),call:OK('anthropic/claude-haiku-5-5'),retry:['skip','필요 없음'],resp:OK('비용 헤더 기록')},
+  code:200, meta:{'응답 model':'anthropic/claude-haiku-5-5','비용':'$0.000073','소요':'1,365ms'},
+  body:'"**Hi**\\n\\n상황에 따라 **Bye**(안녕 = 작별 인사)라고도 할 수 있습니다."'},
+ {id:'nope', label:'anthropic/claude-nope-9', sub:'와일드카드 + 없는 모델', model:'anthropic/claude-nope-9', target:'(존재하지 않음)',
+  st:{auth:OK('마스터 키 일치'),group:OK('anthropic/* 에 걸림'),deploy:OK('이름 그대로 사용'),call:['stop','Anthropic이 404'],retry:['unk','이번 실습에서 확인 안 함'],resp:['skip','오류 그대로 전달']},
+  code:404, meta:{'오류 위치':'제공자 (Anthropic)'},
+  body:'litellm.NotFoundError: AnthropicException - {"type":"error","error":{"type":"not_found_error","message":"model ...',
+  note:'와일드카드가 있으면 Proxy는 이름을 검사하지 않고 넘깁니다. 등록한 별칭만 열어 둔 설정이라면 아래 “없는 별칭”처럼 Proxy가 400으로 먼저 막습니다.'},
+ {id:'alias', label:'claude-haiku-5-6', sub:'없는 별칭 · 2장 설정', model:'claude-haiku-5-6', target:'—',
+  st:{auth:OK('마스터 키 일치'),group:['stop','model_list에 없음'],deploy:['skip',''],call:['skip','호출하지 않음'],retry:['skip',''],resp:['skip','']},
+  code:400, meta:{'오류 위치':'Proxy','비용':'없음'},
+  body:'{"error":{"message":"/chat/completions: Invalid model name passed in model=claude-haiku-5-6. Call `/v1/models` to view available models for your key.","type":"invalid_request_error","code":"400"}}',
+  note:'02-4 실습(와일드카드 없는 설정)에서 관찰했습니다. 제공자에 요청이 나가지 않아 비용이 들지 않습니다.'},
+ {id:'nokey', label:'키 없이', sub:'Authorization 헤더 없음', model:'claude-haiku-5-5', target:'—', nokey:true,
+  st:{auth:['stop','키가 없음'],group:['skip',''],deploy:['skip',''],call:['skip','호출하지 않음'],retry:['skip',''],resp:['skip','']},
+  code:401, meta:{'오류 위치':'Proxy','비용':'없음'},
+  body:'{"error":{"message":"Authentication Error, No api key passed in.","type":"auth_error","param":"None","code":"401"}}',
+  note:'02-4 실습에서 관찰했습니다. 서버 로그에는 요청한 곳의 IP와 traceback이 남습니다.'}
+];
+
+// config.yaml as run. z: m=model_list, l=litellm_settings, g=general_settings ; s: stages it drives
+const Y = [
+ ['model_list:','m','group'],
+ ['  - model_name: fast            <c># 가볍고 빠른 작업</c>','m','group'],
+ ['    litellm_params:','m','deploy'],
+ ['      model: anthropic/claude-haiku-5-5','m','deploy call'],
+ ['      api_key: os.environ/ANTHROPIC_API_KEY','m','call'],
+ ['  - model_name: smart           <c># 일반 작업의 기본값</c>','m','group'],
+ ['    litellm_params:','m','deploy'],
+ ['      model: anthropic/claude-sonnet-5-5','m','deploy call'],
+ ['      api_key: os.environ/ANTHROPIC_API_KEY','m','call'],
+ ['  - model_name: deep            <c># 어려운 판단</c>','m','group'],
+ ['    litellm_params:','m','deploy'],
+ ['      model: anthropic/claude-opus-5-5','m','deploy call'],
+ ['      api_key: os.environ/ANTHROPIC_API_KEY','m','call'],
+ ['  - model_name: summary         <c># 실험용: 실행 중 추가</c>','m','group'],
+ ['    litellm_params:','m','deploy'],
+ ['      model: anthropic/claude-haiku-5-5','m','deploy call'],
+ ['      api_key: os.environ/ANTHROPIC_API_KEY','m','call'],
+ ['  <c># 등록하지 않은 Anthropic 모델도 통과시키는 와일드카드</c>','m',''],
+ ['  - model_name: anthropic/*','m','group'],
+ ['    litellm_params:','m','deploy'],
+ ['      model: anthropic/*','m','deploy call'],
+ ['      api_key: os.environ/ANTHROPIC_API_KEY','m','call'],
+ ['','',''],
+ ['litellm_settings:','l','call retry'],
+ ['  drop_params: true       <c># 지원 안 하는 파라미터는 빼고 보냄</c>','l','call'],
+ ['  num_retries: 2          <c># 실패하면 2번 더</c>','l','retry'],
+ ['  request_timeout: 60     <c># 초</c>','l','retry call'],
+ ['','',''],
+ ['general_settings:','g','auth'],
+ ['  master_key: os.environ/LITELLM_MASTER_KEY','g','auth']
+];
+
+const OPTS = [
+ ['model_list'],
+ ['model_name','fast · smart · deep · summary · anthropic/*','클라이언트가 부르는 별칭. 응답의 model에도 이 값이 돌아옴','응답 model이 "fast"로 옴. 실제 모델은 비용 헤더로 구분'],
+ ['litellm_params.model','anthropic/claude-…','실제로 호출할 제공자/모델. 접두사로 형식이 정해짐','fast $0.000051 · smart $0.000466 · deep $0.001872'],
+ ['api_key','os.environ/ANTHROPIC_API_KEY','키를 파일 대신 환경변수에서 읽음','--env-file .env로 전달'],
+ ['와일드카드 */*','anthropic/*','등록하지 않은 이름도 그대로 통과','없는 모델은 Proxy 400 대신 Anthropic 404. /v1/models에 24개가 펼쳐짐'],
+ ['litellm_settings'],
+ ['drop_params','true','모델이 지원하지 않는 파라미터를 빼고 보냄. 값은 조용히 무시됨','03-2: Claude에 temperature=0.2 → 거부, drop_params면 통과'],
+ ['num_retries','2','실패 시 다시 시도하는 횟수. 시간 예산은 횟수만큼 곱해짐','02-4: SDK에서는 tenacity가 없으면 재시도 전에 예외'],
+ ['request_timeout','60','요청 하나를 기다리는 최대 초','무료 Gemini는 한 번에 90초 걸리기도 해서 60초면 부족'],
+ ['general_settings'],
+ ['master_key','os.environ/LITELLM_MASTER_KEY','Proxy의 관리자 비밀번호. 없거나 sk-1234면 시작 거부','키 없이 요청하면 401'],
+ ['실행 옵션 (litellm 명령)'],
+ ['--config','/app/config.yaml','설정 파일 경로','시작 로그 “Set models”에 별칭 4개'],
+ ['--port · --host','4000 · 0.0.0.0 (기본)','서버가 받을 포트와 주소','-p 4000:4000으로 노출'],
+ ['--num_workers','기본','요청을 처리할 워커 프로세스 수','8장에서 부하와 함께 측정'],
+ ['--detailed_debug','끔','요청·응답을 자세히 로그로 출력. 문제 추적용, 운영에서는 끄기','—'],
+ ['--reload','끔','설정 파일이 바뀌면 다시 읽음. 개발용, num_workers>1과 함께 못 씀','책에 없는 옵션. --help에서 발견']
+];
+
+const LIFE = [
+ ['config.yaml 수정','summary 별칭 추가',''],
+ ['컨테이너 안 파일','바로 바뀜 (볼륨 연결)',''],
+ ['/v1/models','그대로. summary 없음','bad'],
+ ['docker restart','약 8초 동안 요청 실패','bad'],
+ ['재시작 후','summary 등장','']
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LBL = {pass:'통과', stop:'여기서 멈춤', skip:'건너뜀', unk:'확인 안 함'};
+let cur = SCEN[0], sel = null, timers = [];
+
+$('picker').innerHTML = SCEN.map(s => `<button id="sc-${s.id}" data-id="${s.id}" aria-pressed="false">${esc(s.label)}<small>${esc(s.sub)}</small></button>`).join('');
+$('yaml').innerHTML = Y.map(([t,z,s]) => `<div data-z="${z}" data-s="${s}"><span>${esc(t).replace(/&lt;c&gt;(.*?)&lt;\/c&gt;/g,'<span class="c">$1</span>') || ' '}</span></div>`).join('');
+$('opts').innerHTML = OPTS.map(r => r.length === 1
+ ? `<tr class="grp"><td colspan="4">${esc(r[0])}</td></tr>`
+ : `<tr><td><code>${esc(r[0])}</code></td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('');
+$('lifeSteps').innerHTML = LIFE.map(([a,b,c]) => `<div class="${c}"><b>${esc(a)}</b>${esc(b)}</div>`).join('');
+
+function highlight(stage){
+ sel = stage;
+ document.querySelectorAll('.st').forEach(e => e.classList.toggle('sel', e.dataset.id === stage));
+ document.querySelectorAll('#yaml>div').forEach(d => d.classList.toggle('hi', !!stage && d.dataset.s.split(' ').includes(stage)));
+}
+
+function render(s){
+ cur = s;
+ timers.forEach(clearTimeout); timers = [];
+ document.querySelectorAll('#picker button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
+ $('req').textContent = `model: "${s.model}"` + (s.nokey ? '\n키 없음' : '\nBearer 마스터 키');
+ $('prov').textContent = s.target;
+ const stopAt = STAGES.findIndex(g => s.st[g.id][0] === 'stop');
+ const reach = stopAt < 0 ? STAGES.length : stopAt + 1;
+ $('where').textContent = stopAt < 0 ? '전 단계 통과' : `${STAGES[stopAt].name}에서 멈춤`;
+ $('flow').innerHTML = STAGES.map(g => `<button class="st" data-id="${g.id}" id="st-${g.id}"><div class="s"></div><h3>${esc(g.name)}</h3><p>${esc(g.what)}</p><p class="d" style="color:var(--ink);margin-top:6px"></p></button>`).join('');
+ const bar = $('bar'); bar.className = stopAt < 0 ? '' : 'bad';
+ bar.style.transition = 'none'; bar.style.width = '0'; bar.offsetWidth; bar.style.transition = '';
+ STAGES.forEach((g, i) => {
+  const apply = () => {
+   const [state, txt] = s.st[g.id];
+   const el = $('st-' + g.id);
+   el.classList.add(state);
+   el.querySelector('.s').textContent = LBL[state];
+   el.querySelector('.d').textContent = txt;
+   if (i < reach) bar.style.width = ((i + 1) / reach * 100) * (reach / STAGES.length) + '%';
+  };
+  reduce ? apply() : timers.push(setTimeout(apply, i * 140));
+ });
+ if (reduce) bar.style.width = (reach / STAGES.length * 100) + '%';
+ const c = $('code'); c.textContent = s.code; c.className = 'code ' + (s.code < 400 ? 'ok' : 'bad');
+ $('codeNote').textContent = s.code < 400 ? 'HTTP 응답 성공' : 'HTTP 오류 응답';
+ $('meta').innerHTML = Object.entries(s.meta).map(([k,v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('');
+ $('body').textContent = s.body;
+ $('src').textContent = s.note || '질문: "안녕을 영어로 한 단어로." · 실제 호출 결과';
+ highlight(sel);
+}
+
+$('picker').addEventListener('click', e => { const b = e.target.closest('button'); if (b) render(SCEN.find(s => s.id === b.dataset.id)); });
+$('flow').addEventListener('click', e => { const b = e.target.closest('.st'); if (b) highlight(sel === b.dataset.id ? null : b.dataset.id); });
+render(SCEN[0]);
+}
+</script>
+</body>
+</html>
