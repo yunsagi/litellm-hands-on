@@ -1,0 +1,30 @@
+# 07장 Gateway 설정: 04장 별칭 3개 (와일드카드 없음)
+model_list:
+  - model_name: fast
+    litellm_params:
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: smart
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  - model_name: deep
+    litellm_params:
+      model: anthropic/claude-opus-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+  # 07-3: 가격표에 없는 모델에 단가를 직접 지정 (Mock은 입력 10, 출력 5토큰 → 호출당 $0.01)
+  - model_name: mock
+    litellm_params:
+      model: openai/ok
+      api_base: os.environ/MOCK_API_BASE
+      api_key: mock
+      input_cost_per_token: 0.0005
+      output_cost_per_token: 0.001
+
+litellm_settings:
+  drop_params: true
+  num_retries: 2
+  request_timeout: 60
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
